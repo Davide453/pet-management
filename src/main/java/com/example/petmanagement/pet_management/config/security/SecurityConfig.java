@@ -1,4 +1,4 @@
-package com.example.petmanagement.pet_management.config;
+package com.example.petmanagement.pet_management.config.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,12 +17,20 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // disable CSRF for simplicity in this REST API
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/pets/**").authenticated() // require auth for API
+                        // Permit Swagger UI and OpenAPI endpoints
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**",
+                                "/swagger-resources/**",
+                                "/webjars/**"
+                        ).permitAll()
+                        .requestMatchers("/v1/pets/**").authenticated()
                         .anyRequest().permitAll()
                 )
-                .httpBasic(Customizer.withDefaults()); // use HTTP Basic auth
+                .httpBasic(Customizer.withDefaults());
         return http.build();
     }
 
@@ -34,7 +42,7 @@ public class SecurityConfig {
                 .build();
 
         var admin = User.withUsername("admin")
-                .password(passwordEncoder.encode("admin123"))
+                .password(passwordEncoder.encode("password"))
                 .roles("ADMIN")
                 .build();
 
